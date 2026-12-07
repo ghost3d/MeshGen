@@ -1,0 +1,8 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+
+MeshGen is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+You may obtain a copy of the full license text at:
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Third-party AI model weights downloaded locally at runtime remain subject to their
+respective upstream model licenses (e.g., MIT, Apache-2.0, Hunyuan Community License).

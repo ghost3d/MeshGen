@@ -1,0 +1,36 @@
+schema_version = "1.0.0"
+
+id = "meshgen"
+version = "1.0.0"
+name = "MeshGen — Local AI Image-to-3D"
+tagline = "Local AI Image-to-3D meshes with Hunyuan3D, TRELLIS.2 & Tripo"
+maintainer = "Michael Kirylo <mkirylo@gmail.com>"
+type = "add-on"
+
+website = "https://github.com/"
+tags = ["3D View", "Mesh", "Import-Export"]
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+copyright = [
+  "2026 Michael Kirylo",
+]
+
+[permissions]
+files = "Read images, manage local AI weights, and import 3D meshes"
+network = "Download open-source AI models and local Python packages"
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "*.pyc",
+  "*.pyo",
+  ".DS_Store",
+  "Thumbs.db",
+  "*.tmp",
+  "*.log",
+]
