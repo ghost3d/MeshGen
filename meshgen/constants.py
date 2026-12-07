@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
 ADDON_DISPLAY_NAME = "MeshGen"
-ADDON_VERSION = (1, 0, 0)
+ADDON_VERSION = (1, 0, 8)
 DEFAULT_COLLECTION_NAME = "MeshGen_Assets"
 EVENT_PREFIX = "MESHGEN_EVENT:"
 
@@ -280,7 +280,7 @@ SUPPORTED_IMAGE_EXTENSIONS: Tuple[str, ...] = (
 )
 
 
-def get_generation_engine_enum_items() -> List[Tuple[str, str, str]]:
+def get_generation_engine_enum_items() -> Tuple[Tuple[str, str, str], ...]:
     """Return Blender EnumProperty items for generation models."""
     items: List[Tuple[str, str, str]] = []
     for spec in MODEL_CATALOG:
@@ -293,22 +293,28 @@ def get_generation_engine_enum_items() -> List[Tuple[str, str, str]]:
             badge += " · Multi-View"
         label = f"{spec.short_name} ({badge})"
         items.append((spec.model_id, label, spec.description))
-    return items
+    return tuple(items)
 
 
-def get_refiner_engine_enum_items() -> List[Tuple[str, str, str]]:
+def get_refiner_engine_enum_items() -> Tuple[Tuple[str, str, str], ...]:
     """Return Blender EnumProperty items for geometry refiner models."""
-    return [
+    return tuple(
         (spec.model_id, f"{spec.short_name} ({spec.min_vram_gb}GB+)", spec.description)
         for spec in MODEL_CATALOG
         if spec.supports_refine
-    ]
+    )
 
 
-def get_retexture_engine_enum_items() -> List[Tuple[str, str, str]]:
+def get_retexture_engine_enum_items() -> Tuple[Tuple[str, str, str], ...]:
     """Return Blender EnumProperty items for mesh re-texturing models."""
-    return [
+    return tuple(
         (spec.model_id, f"{spec.short_name} ({spec.min_vram_gb}GB+ · PBR)", spec.description)
         for spec in MODEL_CATALOG
         if spec.supports_retexture
-    ]
+    )
+
+
+# Persistent static tuples kept alive for Blender RNA EnumProperty safety
+GENERATION_ENGINE_ENUM_ITEMS: Tuple[Tuple[str, str, str], ...] = get_generation_engine_enum_items()
+REFINER_ENGINE_ENUM_ITEMS: Tuple[Tuple[str, str, str], ...] = get_refiner_engine_enum_items()
+RETEXTURE_ENGINE_ENUM_ITEMS: Tuple[Tuple[str, str, str], ...] = get_retexture_engine_enum_items()

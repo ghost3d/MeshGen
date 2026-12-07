@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "meshgen"
-version = "1.0.0"
+version = "1.0.8"
 name = "MeshGen — Local AI Image-to-3D"
 tagline = "Local AI Image-to-3D meshes with Hunyuan3D, TRELLIS.2 & Tripo"
 maintainer = "Michael Kirylo <mkirylo@gmail.com>"

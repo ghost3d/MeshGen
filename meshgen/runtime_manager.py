@@ -153,7 +153,7 @@ def compute_dir_size_gb(path: Path) -> float:
 
 
 def is_model_installed(prefs, model_id: str) -> bool:
-    if prefs is None:
+    if prefs is None or not model_id or model_id not in MODEL_BY_ID:
         return False
     marker = get_model_marker_path(prefs, model_id)
     if marker.is_file():

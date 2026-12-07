@@ -345,7 +345,7 @@ class MESHGEN_PT_models(_MeshGenPanelBase):
 
             dep_op = act_row.operator(
                 "meshgen.install_engine_deps",
-                text="Deps Ready" if item.is_deps_installed else "Install Deps",
+                text="Update Deps" if item.is_deps_installed else "Install Deps",
                 icon="CHECKMARK" if item.is_deps_installed else "PACKAGE",
             )
             dep_op.model_id = item.model_id

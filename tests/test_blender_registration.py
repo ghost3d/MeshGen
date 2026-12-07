@@ -37,6 +37,21 @@ def run_tests() -> None:
     assert len(mg.models) == len(MODEL_CATALOG), f"Expected {len(MODEL_CATALOG)} models, got {len(mg.models)}"
     print(f"[test] Model catalog synced: {len(mg.models)} models")
 
+    # 3b. Verify EnumProperty dropdown items are intact (no GC'd blank strings!)
+    engine_items = [(it.identifier, it.name) for it in mg.bl_rna.properties["engine"].enum_items]
+    assert len(engine_items) >= 6, f"Expected >=6 engine items, got {engine_items}"
+    for ident, label in engine_items:
+        assert ident and label, f"Corrupted enum item: {(ident, label)}"
+    assert mg.engine == "hunyuan3d_2_1", f"Unexpected default engine: {mg.engine!r}"
+    mg.engine = "trellis_2_4b"
+    assert mg.engine == "trellis_2_4b"
+    mg.engine = "hunyuan3d_2_mv"
+    assert mg.engine == "hunyuan3d_2_mv"
+    mg.engine = "hunyuan3d_2_1"
+    assert mg.refiner_engine == "ultrashape_1"
+    assert mg.retexture_engine == "hunyuan3d_2_1"
+    print(f"[test] Engine dropdown verified ({len(engine_items)} items: {[x[1] for x in engine_items]})")
+
     # 4. Verify quality presets update properties cleanly
     mg.quality_preset = "DRAFT"
     assert mg.inference_steps == 15 and mg.octree_resolution == 256 and mg.target_faces == 20000

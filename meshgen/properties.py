@@ -16,11 +16,11 @@ from bpy.types import PropertyGroup
 
 from .constants import (
     DEFAULT_COLLECTION_NAME,
+    GENERATION_ENGINE_ENUM_ITEMS,
     MODEL_BY_ID,
     QUALITY_PRESETS,
-    get_generation_engine_enum_items,
-    get_refiner_engine_enum_items,
-    get_retexture_engine_enum_items,
+    REFINER_ENGINE_ENUM_ITEMS,
+    RETEXTURE_ENGINE_ENUM_ITEMS,
 )
 
 
@@ -93,7 +93,8 @@ class MeshGenSceneSettings(PropertyGroup):
     engine: EnumProperty(
         name="Engine",
         description="Local 3D AI model used for Image-to-3D generation",
-        items=lambda self, ctx: get_generation_engine_enum_items(),
+        items=GENERATION_ENGINE_ENUM_ITEMS,
+        default="hunyuan3d_2_1",
         update=_on_engine_change,
     )
 
@@ -301,13 +302,15 @@ class MeshGenSceneSettings(PropertyGroup):
     refiner_engine: EnumProperty(
         name="Detail Engine",
         description="Local model used to refine geometric detail on the selected mesh",
-        items=lambda self, ctx: get_refiner_engine_enum_items(),
+        items=REFINER_ENGINE_ENUM_ITEMS,
+        default="ultrashape_1",
     )
 
     retexture_engine: EnumProperty(
         name="Texture Engine",
         description="Local model used to synthesize PBR textures onto the selected mesh",
-        items=lambda self, ctx: get_retexture_engine_enum_items(),
+        items=RETEXTURE_ENGINE_ENUM_ITEMS,
+        default="hunyuan3d_2_1",
     )
 
     refine_strength: FloatProperty(

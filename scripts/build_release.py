@@ -12,7 +12,16 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 EXT_DIR = ROOT_DIR / "meshgen"
 DIST_DIR = ROOT_DIR / "dist"
-OUTPUT_ZIP = DIST_DIR / "meshgen-1.0.0.zip"
+def _read_manifest_version() -> str:
+    text = (EXT_DIR / "blender_manifest.toml").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("version") and "=" in line:
+            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return "1.0.0"
+
+
+OUTPUT_ZIP = DIST_DIR / f"meshgen-{_read_manifest_version()}.zip"
 
 EXCLUDE_DIRS = {"__pycache__", ".git", ".pytest_cache", ".mypy_cache"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".tmp", ".log"}

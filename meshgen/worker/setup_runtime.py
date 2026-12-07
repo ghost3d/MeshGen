@@ -32,28 +32,70 @@ CORE_PACKAGES = [
     "rembg>=2.0.59",
     "onnxruntime>=1.19.0",
     "tqdm>=4.66.0",
+    "pyyaml>=6.0.0",
+    "timm>=1.0.0",
 ]
 
 ENGINE_PACKAGES = {
     "hunyuan3d": {
-        "pip": ["einops", "omegaconf", "opencv-python-headless", "pymeshlab", "xatlas"],
-        "git": ["git+https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git"],
+        "pip": [
+            "einops",
+            "omegaconf",
+            "opencv-python-headless",
+            "pymeshlab",
+            "xatlas",
+            "scikit-image",
+            "pygltflib",
+            "kornia",
+            "timm",
+            "pyyaml",
+        ],
+        "git_pip": ["git+https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git"],
+        "git_clones": [
+            {
+                "name": "Hunyuan3D-2.1",
+                "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git",
+                "pth_subdirs": ["hy3dshape", "hy3dpaint"],
+            }
+        ],
     },
     "trellis2": {
-        "pip": ["easydict", "imageio", "opencv-python-headless", "einops", "xatlas"],
-        "git": ["git+https://github.com/microsoft/TRELLIS.2.git"],
+        "pip": ["easydict", "imageio", "opencv-python-headless", "einops", "xatlas", "timm", "scikit-image"],
+        "git_pip": [],
+        "git_clones": [
+            {
+                "name": "TRELLIS.2",
+                "url": "https://github.com/microsoft/TRELLIS.2.git",
+                "pth_subdirs": [".", "o-voxel"],
+            }
+        ],
     },
     "triposg": {
-        "pip": ["einops", "scikit-image", "pymeshlab"],
-        "git": ["git+https://github.com/VAST-AI-Research/TripoSG.git"],
+        "pip": ["einops", "scikit-image", "pymeshlab", "timm", "peft", "jaxtyping", "typeguard", "omegaconf", "opencv-python-headless"],
+        "git_pip": [],
+        "git_clones": [
+            {
+                "name": "TripoSG",
+                "url": "https://github.com/VAST-AI-Research/TripoSG.git",
+                "pth_subdirs": ["."],
+            }
+        ],
     },
     "triposr": {
         "pip": ["einops", "omegaconf", "xatlas", "scikit-image"],
-        "git": ["git+https://github.com/VAST-AI-Research/TripoSR.git"],
+        "git_pip": ["git+https://github.com/VAST-AI-Research/TripoSR.git"],
+        "git_clones": [],
     },
     "ultrashape": {
-        "pip": ["einops", "omegaconf", "scikit-image"],
-        "git": ["git+https://github.com/PKU-YuanGroup/UltraShape-1.0.git"],
+        "pip": ["einops", "omegaconf", "scikit-image", "timm"],
+        "git_pip": [],
+        "git_clones": [
+            {
+                "name": "UltraShape-1.0",
+                "url": "https://github.com/PKU-YuanGroup/UltraShape-1.0.git",
+                "pth_subdirs": ["."],
+            }
+        ],
     },
 }
 
@@ -62,6 +104,40 @@ def _venv_python(venv_dir: Path) -> Path:
     if os.name == "nt":
         return venv_dir / "Scripts" / "python.exe"
     return venv_dir / "bin" / "python"
+
+
+def _venv_site_packages(venv_dir: Path) -> Path:
+    if os.name == "nt":
+        return venv_dir / "Lib" / "site-packages"
+    lib_dir = venv_dir / "lib"
+    if lib_dir.is_dir():
+        for py_dir in sorted(lib_dir.glob("python*")):
+            sp = py_dir / "site-packages"
+            if sp.is_dir():
+                return sp
+    return venv_dir / "lib" / "site-packages"
+
+
+def _update_pth_file(venv_dir: Path, paths_to_add: list[Path], paths_to_remove: list[Path] | None = None) -> None:
+    """Register cloned GitHub engine repositories directly in the venv's site-packages via a .pth file."""
+    sp = _venv_site_packages(venv_dir)
+    sp.mkdir(parents=True, exist_ok=True)
+    pth_file = sp / "meshgen_repos.pth"
+
+    remove_norms = {str(p.resolve()).lower() for p in (paths_to_remove or [])}
+    existing: list[str] = []
+    if pth_file.is_file():
+        for line in pth_file.read_text(encoding="utf-8").splitlines():
+            clean = line.strip()
+            if clean and clean.lower() not in remove_norms:
+                existing.append(clean)
+
+    for p in paths_to_add:
+        resolved = str(p.resolve())
+        if p.is_dir() and resolved not in existing:
+            existing.append(resolved)
+
+    pth_file.write_text("\n".join(existing) + "\n", encoding="utf-8")
 
 
 def _run_cmd(cmd: list[str], step_label: str) -> None:
@@ -169,19 +245,49 @@ def install_engine_deps(venv_dir: Path, meta_path: Path, engine_family: str) -> 
 
     pip_pkgs = spec.get("pip", [])
     if pip_pkgs:
-        emit_progress(25.0, f"Installing {engine_family} dependencies...")
+        emit_progress(20.0, f"Installing {engine_family} Python dependencies...")
         pip_install(pip_pkgs, f"Install {engine_family} pip packages")
 
-    git_pkgs = spec.get("git", [])
-    if git_pkgs:
+    git_pip = spec.get("git_pip", [])
+    git_clones = spec.get("git_clones", [])
+
+    if git_pip or git_clones:
         git_bin = shutil.which("git")
         if not git_bin:
             raise RuntimeError(
                 f"Git is required to install {engine_family} repository packages. "
                 "Please install Git (https://git-scm.com/) and retry."
             )
-        emit_progress(65.0, f"Installing {engine_family} inference package from GitHub...")
-        pip_install(["--no-deps"] + git_pkgs, f"Install {engine_family} repository")
+
+        if git_pip:
+            emit_progress(50.0, f"Installing {engine_family} package via pip...")
+            pip_install(["--no-deps"] + git_pip, f"Install {engine_family} repository")
+
+        if git_clones:
+            repos_root = venv_dir.parent / "repos"
+            repos_root.mkdir(parents=True, exist_ok=True)
+            pth_paths: list[Path] = []
+            remove_paths: list[Path] = []
+            for repo in git_clones:
+                repo_dir = repos_root / repo["name"]
+                emit_progress(75.0, f"Fetching {repo['name']} source repository...")
+                if (repo_dir / ".git").is_dir():
+                    _run_cmd([git_bin, "-C", str(repo_dir), "pull", "--ff-only"], f"Update {repo['name']}")
+                else:
+                    if repo_dir.exists():
+                        shutil.rmtree(repo_dir, ignore_errors=True)
+                    _run_cmd(
+                        [git_bin, "clone", "--depth", "1", repo["url"], str(repo_dir)],
+                        f"Clone {repo['name']}",
+                    )
+                if "." not in repo.get("pth_subdirs", ["."]):
+                    remove_paths.append(repo_dir)
+                for sub in repo.get("pth_subdirs", ["."]):
+                    cand = repo_dir if sub == "." else (repo_dir / sub)
+                    if cand.is_dir():
+                        pth_paths.append(cand)
+            if pth_paths:
+                _update_pth_file(venv_dir, pth_paths, remove_paths)
 
     meta = _load_meta(meta_path)
     engines = set(meta.get("installed_engines", []))
