@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
 ADDON_DISPLAY_NAME = "MeshGen"
-ADDON_VERSION = (1, 0, 8)
+ADDON_VERSION = (1, 0, 10)
 DEFAULT_COLLECTION_NAME = "MeshGen_Assets"
 EVENT_PREFIX = "MESHGEN_EVENT:"
 

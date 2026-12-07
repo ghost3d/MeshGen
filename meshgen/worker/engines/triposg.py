@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.machinery
 import importlib.util
 import sys
 import types
@@ -30,6 +31,7 @@ def _ensure_diso_or_fallback() -> bool:
 
     if "diso" not in sys.modules:
         stub = types.ModuleType("diso")
+        stub.__spec__ = importlib.machinery.ModuleSpec("diso", loader=None)
 
         class _DiffDMCStub:
             def __init__(self, *args, **kwargs):

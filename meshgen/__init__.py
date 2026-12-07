@@ -17,7 +17,7 @@ from .ui import UI_CLASSES
 bl_info = {
     "name": "MeshGen — Local AI Image-to-3D",
     "author": "Michael Kirylo",
-    "version": (1, 0, 8),
+    "version": (1, 0, 10),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > MeshGen",
     "description": "Generate PBR 3D meshes locally inside Blender using Hunyuan3D, TRELLIS.2, TripoSG, TripoSR, and UltraShape.",
